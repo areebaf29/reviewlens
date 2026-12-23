@@ -55,7 +55,8 @@ def render(pipe, q):
     return PAGE.replace("__LABEL__", label).replace("__Q__", html.escape(q, quote=True)).replace("__BODY__", body).replace("__TOPICS__", tb)
 
 
-def serve(pipe, port=8000):
+def make_server(pipe, port=8000):
+    """Build the HTTP server without starting it, so tests can drive it on any port."""
     class H(BaseHTTPRequestHandler):
         def do_GET(self):
             u = urlparse(self.path)
@@ -80,5 +81,10 @@ def serve(pipe, port=8000):
         def log_message(self, *a):
             pass
 
-    print(f"ReviewLens on http://127.0.0.1:{port}")
-    ThreadingHTTPServer(("127.0.0.1", port), H).serve_forever()
+    return ThreadingHTTPServer(("127.0.0.1", port), H)
+
+
+def serve(pipe, port=8000):
+    srv = make_server(pipe, port)
+    print(f"ReviewLens on http://127.0.0.1:{srv.server_address[1]}")
+    srv.serve_forever()
