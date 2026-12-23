@@ -19,6 +19,16 @@ def main(argv=None):
     t = sub.add_parser("topics"); t.add_argument("-n", type=int, default=6)
     s = sub.add_parser("serve"); s.add_argument("--port", type=int, default=8000)
     args = p.parse_args(argv)
+
+    if args.cmd == "ask":
+        if args.k < 1:
+            p.error("-k must be a positive integer")
+        for name, value in (("--min-stars", args.min_stars), ("--max-stars", args.max_stars)):
+            if value is not None and not 1 <= value <= 5:
+                p.error(f"{name} must be between 1 and 5")
+        if args.min_stars is not None and args.max_stars is not None and args.min_stars > args.max_stars:
+            p.error("--min-stars cannot be greater than --max-stars")
+
     pipe = build_pipeline(args.data, args.embedder, args.store, args.llm, args.store_path, corpus_label=args.corpus_label)
     if args.cmd == "ask":
         r = pipe.ask(args.question, k=args.k, min_rating=args.min_stars, max_rating=args.max_stars)
