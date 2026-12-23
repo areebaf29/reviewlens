@@ -67,3 +67,31 @@ def test_the_store_choice_is_validated(capsys):
     with pytest.raises(SystemExit) as exc:
         main(["--data", DEMO, "--embedder", "lsa", "--store", "faiss", "ask", "battery"])
     assert exc.value.code == 2
+
+
+def test_a_non_positive_k_is_rejected(capsys):
+    # Without the check this asked for zero sources and abstained with exit 0.
+    with pytest.raises(SystemExit) as exc:
+        main(["--data", DEMO, "--embedder", "lsa", "ask", "battery life", "-k", "0"])
+    assert exc.value.code == 2
+    assert "-k must be a positive integer" in capsys.readouterr().err
+
+
+def test_a_star_filter_outside_one_to_five_is_rejected(capsys):
+    with pytest.raises(SystemExit) as exc:
+        main(["--data", DEMO, "--embedder", "lsa", "ask", "battery life", "--min-stars", "9"])
+    assert exc.value.code == 2
+    assert "--min-stars must be between 1 and 5" in capsys.readouterr().err
+
+
+def test_an_inverted_star_range_is_rejected(capsys):
+    with pytest.raises(SystemExit) as exc:
+        main(["--data", DEMO, "--embedder", "lsa", "ask", "battery life", "--min-stars", "4", "--max-stars", "2"])
+    assert exc.value.code == 2
+    assert "--min-stars cannot be greater than --max-stars" in capsys.readouterr().err
+
+
+def test_a_valid_star_range_still_runs(capsys):
+    code, out = run(capsys, ["--data", DEMO, "--embedder", "lsa", "ask", "battery life", "--min-stars", "1", "--max-stars", "5"])
+    assert code == 0
+    assert out.strip()
