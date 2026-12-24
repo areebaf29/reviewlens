@@ -95,3 +95,11 @@ def test_a_valid_star_range_still_runs(capsys):
     code, out = run(capsys, ["--data", DEMO, "--embedder", "lsa", "ask", "battery life", "--min-stars", "1", "--max-stars", "5"])
     assert code == 0
     assert out.strip()
+
+
+def test_a_non_positive_topic_count_is_rejected(capsys):
+    # `topics -n 0` printed nothing and exited 0.
+    with pytest.raises(SystemExit) as exc:
+        main(["--data", DEMO, "--embedder", "lsa", "topics", "-n", "0"])
+    assert exc.value.code == 2
+    assert "-n must be a positive integer" in capsys.readouterr().err
