@@ -60,3 +60,15 @@ def test_a_store_with_no_low_rated_chunks_has_no_topics():
 
 def test_an_empty_store_has_no_topics():
     assert mine_topics(NumpyStore(), k=3) == []
+
+
+def test_a_topic_with_no_distinctive_terms_still_gets_a_label():
+    # Both chunks are nothing but stopwords, so there are no terms to name the
+    # topic with. The label must not be blank.
+    stopword_only = [
+        Chunk("s1#0", "s1", "it is what it is", rating=1),
+        Chunk("s2#0", "s2", "the and of to", rating=2),
+    ]
+    topics = mine_topics(build(stopword_only), k=1)
+    assert topics
+    assert topics[0].label == "no distinctive terms"
