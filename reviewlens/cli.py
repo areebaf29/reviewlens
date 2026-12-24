@@ -20,6 +20,9 @@ def main(argv=None):
     s = sub.add_parser("serve"); s.add_argument("--port", type=int, default=8000)
     args = p.parse_args(argv)
 
+    if args.cmd == "topics" and args.n < 1:
+        p.error("-n must be a positive integer")
+
     if args.cmd == "ask":
         if args.k < 1:
             p.error("-k must be a positive integer")
