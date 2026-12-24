@@ -59,11 +59,26 @@ def test_sentences_splits_on_terminal_punctuation():
     ]
 
 
-def test_sentences_trims_whitespace_and_splits_after_abbreviations_too():
-    # Known limitation: the splitter breaks on any terminal punctuation followed by
-    # whitespace, so "e.g." ends a sentence. Recorded here so a future change to that
-    # behaviour has to update this test deliberately.
-    assert sentences("  Cheap, e.g. under 500. Works well.  ") == ["Cheap, e.g.", "under 500.", "Works well."]
+def test_sentences_keeps_an_abbreviation_inside_its_sentence():
+    assert sentences("  Cheap, e.g. under 500. Works well.  ") == ["Cheap, e.g. under 500.", "Works well."]
+    assert sentences("Use Python, i.e. the stdlib. Done.") == ["Use Python, i.e. the stdlib.", "Done."]
+
+
+def test_sentences_keeps_a_title_with_an_initial_inside_its_sentence():
+    assert sentences("Dr. Rao played 5 hrs. He slept 6.") == ["Dr. Rao played 5 hrs.", "He slept 6."]
+    assert sentences("J. K. Rowling wrote it. It sold well.") == ["J. K. Rowling wrote it.", "It sold well."]
+
+
+def test_sentences_does_not_split_a_decimal_number():
+    assert sentences("It costs 3.5 dollars. Fine.") == ["It costs 3.5 dollars.", "Fine."]
+
+
+def test_sentences_handles_mixed_terminators():
+    assert sentences("One. Two! Three?") == ["One.", "Two!", "Three?"]
+
+
+def test_a_trailing_abbreviation_is_not_dropped():
+    assert sentences("Ask the supplier, e.g.") == ["Ask the supplier, e.g."]
 
 
 def test_sentences_returns_empty_list_for_blank_text():
