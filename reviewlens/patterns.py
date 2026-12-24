@@ -46,6 +46,9 @@ def mine_topics(store, k=6, max_rating=3) -> list[Topic]:
             continue
         cnt = Counter(t for c in mem for t in set(tokenize(c.text)))
         score = lambda t: cnt[t] / len(mem) * (len(chunks) / df[t]) ** 0.5
-        out.append(Topic(", ".join(sorted(cnt, key=lambda t: -score(t))[:3]), len(mem),
+        # A chunk made only of stopwords has no terms to label it with; an empty
+        # label renders as a blank row in the UI, so name the case instead.
+        label = ", ".join(sorted(cnt, key=lambda t: -score(t))[:3]) or "no distinctive terms"
+        out.append(Topic(label, len(mem),
                          sum(c.rating for c in mem) / len(mem), [c.id for c in mem]))
     return sorted(out, key=lambda t: -t.size)
