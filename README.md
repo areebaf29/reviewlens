@@ -38,7 +38,7 @@ python -m reviewlens --store chroma --store-path .index ask "do the earbuds hurt
 python -m reviewlens --llm local ask "How is the battery life?"
 python -m reviewlens topics
 python -m reviewlens serve --port 8000             # UI at /, JSON at /api/ask?q=...
-python -m pytest -q                                # 80 tests, 1 skipped
+python -m pytest -q                                # 81 tests, 1 skipped
 ```
 
 Your own reviews: `--data reviews.csv` with columns `id,text` (optional `rating,title,date`). `--embedder lsa` runs with no model download.
@@ -75,7 +75,7 @@ Your own reviews: `--data reviews.csv` with columns `id,text` (optional `rating,
 ```
 reviewlens/  ingest, embed, store, retrieve, generate, pipeline, patterns, server, cli
 scripts/     fetch_semeval.py, run_eval.py, make_sample_data.py
-tests/       80 tests: chunking, text helpers, stores (numpy + Chroma), BM25 and hybrid retrieval,
+tests/       81 tests: chunking, text helpers, stores (numpy + Chroma), BM25 and hybrid retrieval,
              rating filters, topic mining, the CLI, the HTTP server and its JSON API, citation fidelity,
              abstention, claim-support removal, generator failure/fallback, OpenAI-compatible client (mock server), HTML escaping
 ```
