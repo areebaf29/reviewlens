@@ -8,6 +8,7 @@
 """
 import json
 import os
+import urllib.error
 import urllib.request
 from typing import Protocol
 
@@ -63,8 +64,25 @@ class OpenAICompatLLM:
             {"role": "system", "content": SYSTEM}, {"role": "user", "content": build_prompt(question, chunks)}]}).encode()
         req = urllib.request.Request(self.base + "/chat/completions", body,
                                      {"Content-Type": "application/json", "Authorization": f"Bearer {self.key}"})
-        with urllib.request.urlopen(req, timeout=self.timeout) as r:
-            return json.load(r)["choices"][0]["message"]["content"].strip()
+        try:
+            with urllib.request.urlopen(req, timeout=self.timeout) as r:
+                payload = json.load(r)
+        except urllib.error.HTTPError as error:
+            detail = error.read().decode("utf-8", "replace")[:300]
+            raise RuntimeError(f"{self.base} returned HTTP {error.code}: {detail}") from error
+        except (urllib.error.URLError, TimeoutError) as error:
+            raise RuntimeError(f"cannot reach {self.base}: {error}") from error
+        except json.JSONDecodeError as error:
+            raise RuntimeError(f"{self.base} did not return JSON") from error
+
+        try:
+            return payload["choices"][0]["message"]["content"].strip()
+        except (KeyError, IndexError, TypeError) as error:
+            # A wrong base URL that answers with something else looks like a success
+            # until the key lookup; say so instead of raising KeyError.
+            raise RuntimeError(
+                f"{self.base} did not return an OpenAI-compatible completion: {str(payload)[:200]}"
+            ) from error
 
 
 class LocalChatLLM:
