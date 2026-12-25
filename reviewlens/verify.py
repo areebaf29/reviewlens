@@ -18,7 +18,9 @@ def split_claims(text: str) -> list[tuple[str, list[str]]]:
                 claims[-1][1].extend(ids)
             continue
         prose = re.sub(r"\s*\b(as per|according to|as stated in|as mentioned in|per)\b\s*(?=[,.;]|$)", "", prose)  # dangling attribution left by removed ids
-        prose = re.sub(r"\s+([,.;])", r"\1", prose).strip()
+        prose = re.sub(r"\s+([,.;])", r"\1", prose)      # "day ,." -> "day,."
+        prose = re.sub(r",\s*([.;!?])", r"\1", prose)     # "day,."  -> "day."
+        prose = prose.strip()
         claims.append((prose, ids))
     return claims
 
@@ -27,9 +29,13 @@ def atomic_claims(text: str) -> list[tuple[str, list[str]]]:
     """Like split_claims, but also splits compound sentences ('X, and Y', 'X; Y', 'X, with Y') so each
     fact is checked on its own; NLI models call long multi-fact sentences 'neutral'."""
     out = []
-    for prose, ids in split_claims(text):
-        for part in re.split(r",\s+(?:and|but|with|while)\s+|;\s+", prose):
-            part = part.strip(" ,.")
+    # Split the raw text into clauses first, so each clause keeps only the ids that
+    # follow it. Splitting the prose afterwards gave every clause the whole
+    # sentence's citations, which made the support check compare a claim about the
+    # screen against a review about the battery.
+    for clause in re.split(r",\s+(?:and|but|with|while)\s+|;\s+", text):
+        for prose, ids in split_claims(clause):
+            part = prose.strip(" ,.")
             if re.search(r"[A-Za-z]{3,}", part):
                 out.append((part[0].upper() + part[1:] + ".", ids))
     return out
