@@ -55,7 +55,12 @@ class NumpyStore:
 
 class ChromaStore:
     def __init__(self, path: str | None = None, collection: str = "reviews"):
-        import chromadb  # optional dependency
+        try:
+            import chromadb  # optional dependency
+        except ModuleNotFoundError as error:  # pragma: no cover - depends on the install
+            raise ModuleNotFoundError(
+                "chromadb is not installed; run `pip install chromadb`, or use --store numpy"
+            ) from error
         client = chromadb.PersistentClient(path=path) if path else chromadb.EphemeralClient()
         try:
             client.delete_collection(collection)
