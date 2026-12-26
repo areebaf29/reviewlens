@@ -84,3 +84,18 @@ def test_a_trailing_abbreviation_is_not_dropped():
 def test_sentences_returns_empty_list_for_blank_text():
     assert sentences("   ") == []
     assert sentences("") == []
+
+
+def test_stem_matches_plural_y_words_with_the_singular():
+    # "companies" stemmed to "compani", so a question about a company never
+    # matched a review that said companies.
+    assert stem("companies") == stem("company") == "company"
+    assert stem("policies") == stem("policy") == "policy"
+    assert stem("studies") == stem("study") == "study"
+    assert tokenize("These companies") == ["these", "company"]
+
+
+def test_stem_leaves_ies_words_that_are_not_plurals_alone():
+    # Dropping three letters here would invent a stem no other word shares.
+    assert stem("movies") == stem("movie") == "movie"
+    assert stem("cookies") == stem("cookie") == "cookie"
