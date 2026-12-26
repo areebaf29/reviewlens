@@ -7,7 +7,18 @@ good great bad nice best people say tell think""".split())
 _tok = re.compile(r"[a-z0-9']+")
 
 
+# Words that end in "ies" but are not a plural of a "-y" word, so stripping the
+# ending would invent a stem nothing else shares.
+_IES_NOT_PLURAL_OF_Y = {"series", "species", "movies", "cookies", "zombies"}
+
+
 def stem(w: str) -> str:
+    # companies -> company, policies -> policy. Without this a review about a
+    # "company" and a question about "companies" shared no term at all.
+    if w.endswith("ies") and len(w) > 4:
+        if w in _IES_NOT_PLURAL_OF_Y:
+            return w[:-1]  # movies -> movie, series -> serie
+        return w[:-3] + "y"
     for suf in ("ingly", "edly", "ing", "ed", "ly", "es", "s"):
         if w.endswith(suf) and len(w) - len(suf) >= 3 and not w.endswith("ss"):
             return w[: -len(suf)]
