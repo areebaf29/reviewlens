@@ -17,9 +17,14 @@ class Chunk:
 
 
 def read_records(path: str) -> list[dict]:
-    if path.endswith(".jsonl"):
+    if path.lower().endswith(".jsonl"):
         with open(path, encoding="utf-8") as f:
-            return [json.loads(l) for l in f if l.strip()]
+            rows = [json.loads(l) for l in f if l.strip()]
+        # Same contract as the CSV reader: say which column is missing instead
+        # of skipping every row and reporting an empty corpus.
+        if rows and not any("text" in row for row in rows):
+            raise ValueError("input is missing required column: text")
+        return rows
     with open(path, newline="", encoding="utf-8") as f:
         rd = csv.DictReader(f)
         missing = {"text"} - set(rd.fieldnames or [])
@@ -61,7 +66,12 @@ def ingest(path: str, max_words: int = 60, overlap: int = 1) -> list[Chunk]:
         except (TypeError, ValueError):
             raise ValueError(f"review {rid}: rating must be a number") from None
         title = (row.get("title") or "").strip()
-        body = f"{title}. {text}" if title else text
+        if title:
+            # A title already ending in punctuation keeps it: "Great." used to
+            # arrive in the corpus as "Great.." and was split as a sentence.
+            body = f"{title}{'' if title[-1] in '.!?' else '.'} {text}"
+        else:
+            body = text
         for n, c in enumerate(chunk_text(body, max_words, overlap)):
             out.append(Chunk(f"{rid}#{n}" if n else rid, rid, c, rating, {"date": row.get("date", "")}))
     if not out:
