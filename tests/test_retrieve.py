@@ -124,3 +124,11 @@ def test_dense_similarity_matches_the_score_the_store_returns(retriever):
     assert hits
     for h in hits:
         assert h.dense == pytest.approx(expected[h.chunk.id], abs=1e-9)
+
+
+def test_unknown_retrieval_mode_is_refused(retriever):
+    # An unknown mode used to return no results, which reads as "nothing
+    # matched" instead of "that mode does not exist".
+    with pytest.raises(ValueError, match="unknown retrieval mode"):
+        retriever.search("battery", mode="dense2")
+    assert retriever.search("battery", mode="dense")
