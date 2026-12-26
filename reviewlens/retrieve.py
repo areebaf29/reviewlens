@@ -49,6 +49,9 @@ class BM25:
         return sum(self.idf[t] for t in q if t in self.idf and t in self.tf[i]) / total
 
 
+MODES = ("hybrid", "dense", "bm25")
+
+
 class HybridRetriever:
     def __init__(self, store: VectorStore, embedder: Embedder, rrf_k: int = 60, dense_weight: float = 1.0, pool: int = 50):
         self.store, self.embedder, self.rrf_k, self.dense_weight, self.pool = store, embedder, rrf_k, dense_weight, pool
@@ -57,6 +60,8 @@ class HybridRetriever:
         self._pos = {c.id: i for i, c in enumerate(chunks)}
 
     def search(self, query: str, k: int = 5, mode: str = "hybrid", min_rating=None, max_rating=None) -> list[Retrieved]:
+        if mode not in MODES:
+            raise ValueError(f"unknown retrieval mode '{mode}' (use one of: {', '.join(MODES)})")
         if not query.strip():
             return []
         qv = self.embedder.encode([query])[0]
