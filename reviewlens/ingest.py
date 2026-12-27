@@ -62,9 +62,15 @@ def ingest(path: str, max_words: int = 60, overlap: int = 1) -> list[Chunk]:
             raise ValueError(f"duplicate review id: {rid}")
         seen.add(rid)
         try:
-            rating = max(0, min(5, int(float(row.get("rating") or 0))))
+            rating = int(float(row.get("rating") or 0))
         except (TypeError, ValueError):
             raise ValueError(f"review {rid}: rating must be a number") from None
+        # A rating of 7 used to be clamped to 5 without a word, which hides a
+        # broken export behind a perfect score.
+        if not 0 <= rating <= 5:
+            raise ValueError(
+                f"review {rid}: rating must be between 0 and 5, found {rating}"
+            )
         title = (row.get("title") or "").strip()
         if title:
             # A title already ending in punctuation keeps it: "Great." used to
