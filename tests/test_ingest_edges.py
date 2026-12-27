@@ -39,3 +39,17 @@ def test_title_without_punctuation_still_gets_a_separator(tmp_path):
     path = tmp_path / "reviews.csv"
     path.write_text("id,rating,title,text\n1,5,Great,Battery lasts\n", encoding="utf-8")
     assert ingest(str(path))[0].text == "Great. Battery lasts"
+
+
+def test_a_rating_outside_the_scale_is_refused_not_clamped(tmp_path):
+    # Clamping 7 to 5 turned a broken export into a five-star review.
+    path = tmp_path / "reviews.csv"
+    path.write_text("id,rating,text\n1,7,Great\n", encoding="utf-8")
+    with pytest.raises(ValueError, match="review 1: rating must be between 0 and 5"):
+        ingest(str(path))
+
+
+def test_the_ends_of_the_scale_are_accepted(tmp_path):
+    path = tmp_path / "reviews.csv"
+    path.write_text("id,rating,text\n1,0,Bad\n2,5,Good\n", encoding="utf-8")
+    assert [c.rating for c in ingest(str(path))] == [0, 5]
