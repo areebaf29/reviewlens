@@ -40,7 +40,8 @@ def chunk_text(text: str, max_words: int = 60, overlap: int = 1) -> list[str]:
         return []
     if len(text.split()) <= max_words:
         return [text.strip()]
-    chunks, cur = [], []
+    chunks: list[str] = []
+    cur: list[str] = []
     for s in sents:
         if cur and sum(len(x.split()) for x in cur) + len(s.split()) > max_words:
             chunks.append(" ".join(cur))
