@@ -55,7 +55,8 @@ ans_in = [gate(q) for q in ASPECTS]; ans_off = [gate(q) for q in OFFTOPIC]
 print(f"\nABSTENTION  answered in-domain: {sum(ans_in)}/{len(ans_in)}   abstained off-topic: {sum(not x for x in ans_off)}/{len(ans_off)}")
 
 print(f"\nGENERATION  generator={pipe.llm.name}")
-valid = faithful = fallback = n = gen_ok = 0
+valid = fallback = n = gen_ok = 0
+faithful = 0.0
 for q in list(ASPECTS)[: a.gen_n]:
     x = pipe.ask(q)
     if x.abstained: continue
