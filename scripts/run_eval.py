@@ -3,7 +3,6 @@ Run scripts/fetch_semeval.py first.  Usage: python scripts/run_eval.py [--llm ex
 Ground truth: a sentence is relevant to a question if the human annotators marked one of that
 question's aspect terms in it. Questions are paraphrases that avoid the aspect word where possible."""
 import argparse, csv, os, re, sys
-import numpy as np
 sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 from reviewlens.pipeline import build_pipeline
 
