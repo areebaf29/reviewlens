@@ -2,14 +2,13 @@
 import re
 from dataclasses import dataclass, field
 
-import numpy as np
 
 from .embed import Embedder, get_embedder
 from .generate import ExtractiveLLM, LLM, get_llm
-from .ingest import Chunk, ingest
+from .ingest import ingest
 from .retrieve import HybridRetriever, Retrieved
 from .store import VectorStore, get_store
-from .verify import atomic_claims, split_claims
+from .verify import atomic_claims
 
 NO_EVIDENCE = "Not enough evidence in the reviews to answer that."
 _cite = re.compile(r"\[([^\[\]]+)\]")
