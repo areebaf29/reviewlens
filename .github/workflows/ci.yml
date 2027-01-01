@@ -19,8 +19,10 @@ jobs:
       - name: Install test dependencies
         # The suite only needs numpy; torch, sentence-transformers, chromadb and
         # transformers are lazy imports and not exercised by the tests.
-        run: pip install numpy pytest mypy
+        run: pip install numpy pytest mypy ruff
       - name: Type check
         run: python -m mypy .
       - name: Run tests
         run: pytest tests/ -q
+      - name: Lint
+        run: python -m ruff check --select F .
