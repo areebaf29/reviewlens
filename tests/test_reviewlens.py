@@ -10,7 +10,6 @@ import pytest
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 sys.path.insert(0, ROOT)
-from reviewlens.embed import LSAEmbedder
 from reviewlens.generate import OpenAICompatLLM, build_prompt
 from reviewlens.ingest import Chunk, chunk_text, ingest
 from reviewlens.patterns import mine_topics
@@ -67,7 +66,7 @@ def test_numpy_store_roundtrip_and_filter(tmp_path):
 
 
 def test_chroma_store_matches_numpy():
-    chromadb = pytest.importorskip("chromadb")
+    pytest.importorskip("chromadb")
     from reviewlens.store import ChromaStore
     cs = [Chunk("a", "a", "x", 5), Chunk("b", "b", "y", 1), Chunk("c", "c", "z", 3)]
     v = np.array([[1.0, 0], [0.0, 1.0], [0.7071, 0.7071]])
